@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculus Concert Program</title>
+  <meta name="description" content="Digital concert program for the Calculus Concert. Happy Holidays to All!" />
+
+  <!-- Google Fonts: Mountains of Christmas, Satisfy, and Montserrat -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Mountains+of+Christmas:wght@700&family=Satisfy&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ==========================================================================
+       THEME VARIABLES & TYPOGRAPHY
+       ========================================================================== */
+    :root {
+      --bg-outer: #EAE2D9;
+      --bg-card: #F5EFEA;
+      --crimson: #B81D24;
+      --crimson-soft: rgba(184, 29, 36, 0.08);
+      --forest: #2A4B37;
+      --sage: #7D9B7A;
+      --divider: #4A4440;
+      --text-body: #4A4440;
+      --text-muted: #766D66;
+      --panel-bg: rgba(184, 29, 36, 0.035);
+      --panel-border: rgba(184, 29, 36, 0.14);
+      --util-bg: rgba(245, 239, 234, 0.86);
+      --util-border: rgba(74, 68, 64, 0.16);
+      --util-text: #4A4440;
+      --card-shadow: 0 20px 50px rgba(58, 42, 34, 0.12), 0 4px 14px rgba(58, 42, 34, 0.06);
+    }
+
+    /* Auditorium / Theater Dark Mode for dimly lit venues */
+    body.theater-mode {
+      --bg-outer: #0E0B0C;
+      --bg-card: #171314;
+      --crimson: #D9535A;
+      --crimson-soft: rgba(217, 83, 90, 0.14);
+      --forest: #4E7A5F;
+      --sage: #8EAD8B;
+      --divider: rgba(236, 224, 214, 0.32);
+      --text-body: #E5DAD1;
+      --text-muted: #A99B92;
+      --panel-bg: rgba(255, 255, 255, 0.035);
+      --panel-border: rgba(217, 83, 90, 0.24);
+      --util-bg: rgba(28, 22, 24, 0.88);
+      --util-border: rgba(236, 224, 214, 0.14);
+      --util-text: #E5DAD1;
+      --card-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      color: var(--text-body);
+      font-family: 'Montserrat', sans-serif;
+      transition: background-color 0.35s ease, color 0.35s ease;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Subtle festive paper grain overlay on the program card */
+    .program-card {
+      background-color: var(--bg-card);
+      box-shadow: var(--card-shadow);
+      transition: background-color 0.35s ease, box-shadow 0.35s ease;
+      position: relative;
+      background-image:
+        radial-gradient(rgba(130, 105, 85, 0.04) 1px, transparent 0),
+        radial-gradient(rgba(130, 105, 85, 0.03) 1px, transparent 0);
+      background-size: 24px 24px;
+      background-position: 0 0, 12px 12px;
+    }
+
+    body.theater-mode .program-card {
+      background-image: none;
+    }
+
+    /* Font families */
+    .font-festive {
+      font-family: 'Mountains of Christmas', cursive;
+      font-weight: 700;
+    }
+
+    .font-script {
+      font-family: 'Satisfy', cursive;
+    }
+
+    .font-clean {
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    .text-crimson {
+      color: var(--crimson);
+      transition: color 0.35s ease;
+    }
+
+    /* Crisp dotted horizontal dividers matching the printed design */
+    .dotted-divider {
+      border: 0;
+      border-top: 2px dotted var(--divider);
+      opacity: 0.72;
+      width: 100%;
+      margin: 0;
+      transition: border-color 0.35s ease;
+    }
+
+    /* Smooth Accordion Animation */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.32s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.28s ease;
+      opacity: 0;
+    }
+
+    .accordion-content.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Subtle chevron indicator */
+    .program-item-btn .chevron-icon {
+      opacity: 0.28;
+      transition: transform 0.28s ease, opacity 0.25s ease;
+    }
+
+    .program-item-btn:hover .chevron-icon,
+    .program-item-btn:focus-visible .chevron-icon,
+    .program-item-btn[aria-expanded="true"] .chevron-icon {
+      opacity: 0.85;
+    }
+
+    .program-item-btn[aria-expanded="true"] .chevron-icon {
+      transform: rotate(180deg);
+    }
+
+    /* Expandable Sing-Along Lyrics Drawer */
+    .lyrics-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .lyrics-content.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .lyrics-inner {
+      overflow: hidden;
+    }
+
+    .lyrics-toggle-btn {
+      color: var(--crimson);
+      border: 1px solid var(--panel-border);
+      background-color: var(--bg-card);
+      transition: all 0.2s ease;
+    }
+
+    .lyrics-toggle-btn:hover {
+      border-color: var(--crimson);
+      background-color: var(--crimson-soft);
+    }
+
+    /* Utility bar buttons */
+    .util-btn {
+      background-color: var(--util-bg);
+      border: 1px solid var(--util-border);
+      color: var(--util-text);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: all 0.22s ease;
+    }
+
+    .util-btn:hover {
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .util-btn[aria-pressed="true"] {
+      background-color: var(--crimson);
+      border-color: var(--crimson);
+      color: #FFFFFF;
+    }
+
+    /* Entrance fade-in animation */
+    @keyframes fadeUpIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .stagger-in {
+      opacity: 0;
+      animation: fadeUpIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .stagger-in {
+        opacity: 1;
+        animation: none;
+      }
+      .accordion-content {
+        transition: none;
+      }
+    }
+
+    /* Snowfall canvas sits gently behind/around content without blocking clicks */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+
+    #snow-canvas.active {
+      opacity: 1;
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    /* Print-friendly stylesheet: produces a clean replica of the printed program */
+    @media print {
+      body,
+      body.theater-mode {
+        background: #F5EFEA !important;
+        --bg-card: #F5EFEA !important;
+        --crimson: #B81D24 !important;
+        --forest: #2A4B37 !important;
+        --sage: #7D9B7A !important;
+        --divider: #4A4440 !important;
+        --text-body: #4A4440 !important;
+        padding: 0 !important;
+      }
+
+      .no-print,
+      #snow-canvas,
+      #toast,
+      .chevron-icon {
+        display: none !important;
+      }
+
+      .program-card {
+        box-shadow: none !important;
+        margin: 0 auto !important;
+        max-width: 100% !important;
+        border-radius: 0 !important;
+      }
+
+      .stagger-in {
+        opacity: 1 !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#B81D24]/15 selection:text-[#B81D24]">
+
+  <!-- Lightweight HTML5 Canvas for Optional Gentle Calculus Snowfall -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Main Outer Container -->
+  <div class="relative z-10 min-h-screen flex flex-col items-center justify-start sm:py-8 sm:px-4 md:py-10">
+
+    <!-- Unobtrusive Top Utility Bar (Hidden when printing) -->
+    <nav
+      aria-label="Program display controls"
+      class="no-print w-full max-w-[680px] flex items-center justify-end gap-2 px-4 py-3 sm:px-0 sm:pt-0 sm:pb-3"
+    >
+      <!-- Theater / Auditorium Dark Mode Toggle -->
+      <button
+        id="btn-theater"
+        type="button"
+        aria-pressed="false"
+        title="Dim screen for dark auditoriums"
+        class="util-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium tracking-wide cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+        <span>Theater Mode</span>
+      </button>
+
+      <!-- Gentle Calculus Snowfall Toggle -->
+      <button
+        id="btn-snow"
+        type="button"
+        aria-pressed="false"
+        title="Toggle gentle snowfall"
+        class="util-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium tracking-wide cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <line x1="2" x2="22" y1="12" y2="12" />
+          <line x1="12" x2="12" y1="2" y2="22" />
+          <path d="m20 16-4-4 4-4" />
+          <path d="m4 8 4 4-4 4" />
+          <path d="m16 4-4 4-4-4" />
+          <path d="m8 20 4-4 4 4" />
+        </svg>
+        <span>Snow</span>
+      </button>
+
+      <!-- Share Program Link Button -->
+      <button
+        id="btn-share"
+        type="button"
+        title="Share this digital program"
+        class="util-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium tracking-wide cursor-pointer"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="18" cy="5" r="3" />
+          <circle cx="6" cy="12" r="3" />
+          <circle cx="18" cy="19" r="3" />
+          <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
+          <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
+        </svg>
+        <span>Share</span>
+      </button>
+    </nav>
+
+    <!-- ======================================================================
+         MAIN PRINTED-STYLE DIGITAL PROGRAM CARD
+         ====================================================================== -->
+    <main
+      class="program-card w-full max-w-[680px] sm:rounded-2xl px-6 py-10 sm:px-14 sm:py-14 md:px-16 md:py-16 flex flex-col items-center text-center"
+    >
+
+      <!-- HEADER: Rose & Greenery Swag + Title + Script Subtitle + Vine -->
+      <header class="w-full flex flex-col items-center">
+
+        <!-- 1. Top Centerpiece Botanical Rose & Greenery Swag (Inline SVG) -->
+        <div class="w-full max-w-[440px] mb-5 sm:mb-6 stagger-in" style="animation-delay: 0.05s;" aria-hidden="true">
+          <svg viewBox="0 0 520 135" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+            <!-- Left Greenery Branch -->
+            <g id="left-swag">
+              <!-- Outer Dark Forest Green Laurel Sprig -->
+              <path d="M188 76 C142 74, 92 60, 44 38" stroke="var(--forest)" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Outer dark leaves -->
+              <path d="M50 40 C42 30, 32 25, 22 25 C28 36, 38 42, 50 40 Z" fill="var(--forest)" />
+              <path d="M68 48 C58 34, 54 24, 55 15 C67 22, 72 34, 68 48 Z" fill="var(--forest)" />
+              <path d="M66 49 C53 50, 40 54, 30 62 C44 65, 57 60, 66 49 Z" fill="var(--forest)" />
+              <path d="M90 57 C82 43, 81 31, 85 22 C96 31, 98 44, 90 57 Z" fill="var(--forest)" />
+              <path d="M88 58 C75 61, 63 67, 55 77 C69 78, 82 70, 88 58 Z" fill="var(--forest)" />
+              <path d="M114 64 C108 50, 109 38, 114 29 C124 38, 124 52, 114 64 Z" fill="var(--forest)" />
+              <path d="M111 66 C98 70, 88 78, 82 89 C96 88, 108 79, 111 66 Z" fill="var(--forest)" />
+
+              <!-- Mid Sage Eucalyptus Sprig -->
+              <path d="M222 72 C188 66, 150 64, 102 74" stroke="var(--sage)" stroke-width="2.2" stroke-linecap="round" />
+              <!-- Rounded eucalyptus-style sage leaves -->
+              <ellipse cx="112" cy="70" rx="14" ry="7.5" transform="rotate(-18 112 70)" fill="var(--sage)" />
+              <ellipse cx="136" cy="56" rx="15" ry="7.5" transform="rotate(24 136 56)" fill="var(--sage)" />
+              <ellipse cx="130" cy="85" rx="15" ry="7.5" transform="rotate(-42 130 85)" fill="var(--sage)" />
+              <ellipse cx="164" cy="52" rx="16" ry="7.5" transform="rotate(34 164 52)" fill="var(--sage)" />
+              <ellipse cx="152" cy="96" rx="15" ry="7.5" transform="rotate(-58 152 96)" fill="var(--sage)" />
+              <ellipse cx="192" cy="56" rx="15" ry="7.2" transform="rotate(42 192 56)" fill="var(--sage)" />
+              <ellipse cx="182" cy="92" rx="15" ry="7.2" transform="rotate(-46 182 92)" fill="var(--sage)" />
+              <ellipse cx="164" cy="112" rx="11" ry="6.5" transform="rotate(-82 164 112)" fill="var(--sage)" />
+
+              <!-- Upper Inner Dark Forest Sprig -->
+              <path d="M234 58 C218 42, 204 28, 190 14" stroke="var(--forest)" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M192 16 C188 10, 186 5, 186 2 C194 5, 198 11, 192 16 Z" fill="var(--forest)" />
+              <path d="M204 28 C196 22, 188 20, 180 22 C187 29, 196 31, 204 28 Z" fill="var(--forest)" />
+              <path d="M206 26 C206 18, 209 11, 214 6 C217 14, 214 22, 206 26 Z" fill="var(--forest)" />
+              <path d="M218 41 C209 36, 200 35, 193 38 C201 44, 210 45, 218 41 Z" fill="var(--forest)" />
+              <path d="M220 39 C220 30, 224 23, 229 19 C231 27, 228 35, 220 39 Z" fill="var(--forest)" />
+
+              <!-- Delicate Lower Dark Stem Accents -->
+              <path d="M236 82 C226 94, 220 106, 218 116" stroke="var(--forest)" stroke-width="1.4" stroke-linecap="round" />
+              <circle cx="215" cy="103" r="2.3" fill="var(--forest)" />
+              <circle cx="226" cy="112" r="2.2" fill="var(--forest)" />
+              <circle cx="219" cy="118" r="2.1" fill="var(--forest)" />
+            </g>
+
+            <!-- Right Greenery Branch (Mirrored cleanly around x=260) -->
+            <use href="#left-swag" transform="translate(520, 0) scale(-1, 1)" />
+
+            <!-- Center Layered Crimson Rose -->
+            <g transform="translate(260, 68)">
+              <!-- Outer lush petals -->
+              <path d="M0 -34 C14 -36, 26 -26, 26 -14 C35 -8, 36 8, 26 18 C22 30, 8 36, -4 33 C-18 36, -32 26, -32 12 C-38 0, -32 -16, -20 -24 C-16 -32, -8 -35, 0 -34 Z" fill="var(--crimson)" />
+              <!-- Subtle petal highlights / line art in card cream color -->
+              <path d="M-20 -18 C-10 -28, 12 -28, 20 -15" stroke="var(--bg-card)" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.85" />
+              <path d="M22 -12 C30 0, 26 18, 12 24" stroke="var(--bg-card)" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.85" />
+              <path d="M10 25 C-6 31, -22 23, -25 8" stroke="var(--bg-card)" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.85" />
+              <path d="M-24 6 C-28 -8, -18 -20, -6 -21" stroke="var(--bg-card)" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.85" />
+              <!-- Middle rose petals -->
+              <path d="M-12 -11 C-4 -19, 11 -17, 15 -6 C19 5, 11 16, -1 17 C-12 18, -19 8, -16 -3 C-15 -7, -14 -9, -12 -11 Z" stroke="var(--bg-card)" stroke-width="1.35" fill="none" opacity="0.9" />
+              <!-- Inner spiral center -->
+              <path d="M-6 -4 C-2 -10, 8 -8, 8 0 C8 7, -1 10, -6 6 C-10 2, -8 -6, -1 -6 C4 -6, 5 0, 1 3 C-2 4, -4 1, -2 -1" stroke="var(--bg-card)" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.92" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- 2. Main Heading: CALCULUS CONCERT -->
+        <h1
+          class="font-festive text-crimson text-[2.35rem] sm:text-[3.25rem] leading-[1.05] tracking-[0.06em] uppercase stagger-in"
+          style="animation-delay: 0.12s;"
+        >
+          CALCULUS CONCERT
+        </h1>
+
+        <!-- 3. Flowing Crimson Script Subtitle: program -->
+        <p
+          class="font-script text-crimson text-[2.6rem] sm:text-[3.35rem] leading-none -mt-2 sm:-mt-3 mb-5 sm:mb-6 stagger-in"
+          style="animation-delay: 0.18s;"
+        >
+          program
+        </p>
+
+        <!-- 4. Upper Leafy Berry Vine SVG Divider -->
+        <div class="w-full max-w-[490px] mb-7 sm:mb-8 stagger-in" style="animation-delay: 0.24s;" aria-hidden="true">
+          <svg viewBox="0 0 560 46" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+            <!-- Left Vine Half -->
+            <g id="vine-half">
+              <!-- Delicate undulating stem -->
+              <path d="M268 25 C242 18, 220 30, 192 24 C164 18, 140 30, 112 24 C84 18, 58 29, 26 22" stroke="var(--forest)" stroke-width="1.4" stroke-linecap="round" />
+              <!-- Sage & Forest alternating leaves -->
+              <ellipse cx="256" cy="18" rx="7.5" ry="3.2" transform="rotate(30 256 18)" fill="var(--sage)" />
+              <ellipse cx="242" cy="27" rx="7.5" ry="3.2" transform="rotate(-28 242 27)" fill="var(--forest)" />
+              <ellipse cx="226" cy="19" rx="7.5" ry="3.2" transform="rotate(24 226 19)" fill="var(--sage)" />
+              <ellipse cx="212" cy="30" rx="7.5" ry="3.2" transform="rotate(-32 212 30)" fill="var(--forest)" />
+              <ellipse cx="195" cy="18" rx="8" ry="3.3" transform="rotate(22 195 18)" fill="var(--sage)" />
+              <ellipse cx="178" cy="28" rx="7.5" ry="3.2" transform="rotate(-26 178 28)" fill="var(--forest)" />
+              <ellipse cx="160" cy="18" rx="8" ry="3.3" transform="rotate(28 160 18)" fill="var(--sage)" />
+              <ellipse cx="144" cy="29" rx="7.5" ry="3.2" transform="rotate(-30 144 29)" fill="var(--forest)" />
+              <ellipse cx="126" cy="18" rx="8" ry="3.3" transform="rotate(24 126 18)" fill="var(--sage)" />
+              <ellipse cx="110" cy="29" rx="7.5" ry="3.2" transform="rotate(-28 110 29)" fill="var(--forest)" />
+              <ellipse cx="92" cy="18" rx="7.5" ry="3.2" transform="rotate(26 92 18)" fill="var(--sage)" />
+              <ellipse cx="76" cy="29" rx="7.5" ry="3.2" transform="rotate(-28 76 29)" fill="var(--forest)" />
+              <ellipse cx="58" cy="18" rx="7.5" ry="3.2" transform="rotate(24 58 18)" fill="var(--sage)" />
+              <ellipse cx="42" cy="28" rx="7" ry="3" transform="rotate(-24 42 28)" fill="var(--forest)" />
+              <ellipse cx="24" cy="19" rx="6.5" ry="2.8" transform="rotate(18 24 19)" fill="var(--forest)" />
+              <!-- Crimson Berry Clusters -->
+              <circle cx="248" cy="15" r="2.3" fill="var(--crimson)" />
+              <circle cx="234" cy="25" r="2.1" fill="var(--crimson)" />
+              <circle cx="204" cy="16" r="2.3" fill="var(--crimson)" />
+              <circle cx="187" cy="29" r="2.2" fill="var(--crimson)" />
+              <circle cx="168" cy="15" r="2.3" fill="var(--crimson)" />
+              <circle cx="151" cy="26" r="2.1" fill="var(--crimson)" />
+              <circle cx="134" cy="15" r="2.3" fill="var(--crimson)" />
+              <circle cx="101" cy="26" r="2.2" fill="var(--crimson)" />
+              <circle cx="84" cy="14" r="2.3" fill="var(--crimson)" />
+              <circle cx="66" cy="26" r="2.1" fill="var(--crimson)" />
+              <circle cx="48" cy="16" r="2.2" fill="var(--crimson)" />
+              <circle cx="33" cy="25" r="2.0" fill="var(--crimson)" />
+            </g>
+            <!-- Right Vine Half (Mirrored) -->
+            <use href="#vine-half" transform="translate(560, 0) scale(-1, 1)" />
+          </svg>
+        </div>
+      </header>
+
+      <!-- ====================================================================
+           PROGRAM SCHEDULE (Populated dynamically from PROGRAM_ITEMS config)
+           ==================================================================== -->
+      <section
+        aria-label="Concert Program Schedule"
+        class="w-full max-w-[490px] stagger-in"
+        style="animation-delay: 0.3s;"
+      >
+        <!-- Top dotted divider above the first item -->
+        <hr class="dotted-divider" />
+
+        <!-- Program items container -->
+        <div id="program-list" class="w-full"></div>
+      </section>
+
+      <!-- ====================================================================
+           FOOTER: Lower Leafy Berry Vine + HAPPY HOLIDAYS TO ALL!
+           ==================================================================== -->
+      <footer class="w-full flex flex-col items-center mt-8 sm:mt-10 stagger-in" style="animation-delay: 0.4s;">
+        <!-- Lower Leafy Berry Vine SVG Divider -->
+        <div class="w-full max-w-[490px] mb-6 sm:mb-7" aria-hidden="true">
+          <svg viewBox="0 0 560 46" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-auto">
+            <use href="#vine-half" />
+            <use href="#vine-half" transform="translate(560, 0) scale(-1, 1)" />
+          </svg>
+        </div>
+
+        <!-- Closing Holiday Greeting -->
+        <p class="font-festive text-crimson text-[1.75rem] sm:text-[2.15rem] tracking-[0.08em] uppercase">
+          HAPPY HOLIDAYS TO ALL!
+        </p>
+
+        <!-- Subtle helper hint (hidden when printing) -->
+        <p class="no-print mt-5 text-[11px] tracking-wide opacity-55" style="color: var(--text-muted);">
+          Tap any program item for notes &amp; sing-along lyrics
+        </p>
+      </footer>
+
+    </main>
+  </div>
+
+  <!-- Smooth Toast Notification for Share / Clipboard Feedback -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 translate-y-4 opacity-0 pointer-events-none z-50 px-4 py-2 rounded-full text-xs font-medium tracking-wide shadow-lg bg-[#2A4B37] text-[#F5EFEA]"
+  >
+    Program link copied to clipboard!
+  </div>
+
+  <script>
+    /* ==========================================================================
+       EASY-TO-EDIT PROGRAM CONFIGURATION
+       --------------------------------------------------------------------------
+       Customize song notes, tune inspirations, performers, or lyrics right here!
+       To disable expandable lyrics on any item, simply set `lyrics: null`.
+       ========================================================================== */
+    const PROGRAM_ITEMS = [
+      {
+        id: 'last-christmas',
+        title: 'CALCULUS LAST CHRISTMAS',
+        tune: 'Parody of "Last Christmas"',
+        performers: 'Calculus Class Choir & Calculus Ensemble',
+        note: 'A heartfelt holiday ballad about wishing for a 5 on the AP exam—navigating tired eyes, graphing calculators, AP Classroom FRQs, parametric and polar curves, Taylor and Euler, rate of change, IVT proofs, and Ms. Soni\'s guiding reminder to "just trust FTC" while hoping for a College Board curve.',
+        lyrics: [
+          {
+            section: 'Chorus',
+            lines: [
+              'Last Christmas I wished for a five,',
+              'But the very next May, I barely derived.',
+              'This year, to save me from tears,',
+              'I\'ll give it to someone special (Calculus)',
+              '',
+              'Last Christmas I graphed all my heart,',
+              'But the very next day, you tore it apart.',
+              'This year, to save me from tears,',
+              'I\'ll give it to someone special (Calculus)'
+            ]
+          },
+          {
+            section: 'Verse 1',
+            lines: [
+              'Once tangent, then twice shy,',
+              'The r.o.c made me just wanna cry-y-y.',
+              '"Integration?" Do I recognize thee?',
+              'Ms. Soni whispers, "Just trust FTC!"',
+              '"Happy test day," I wrapped it in proofs,',
+              'With a note saying, "IVT," I meant it.',
+              'Now I know what a fool I\'ve been,',
+              'But if there is a curve, College Board let me win!'
+            ]
+          },
+          {
+            section: 'Chorus',
+            lines: [
+              'Last Christmas I wished for a five,',
+              'But the very next May, I barely derived.',
+              'This year, to save me from tears,',
+              'I\'ll give it to someone special (Calculus)',
+              '',
+              'Last Christmas I graphed all my heart,',
+              'But the very next day, you gave it away.'
+            ]
+          },
+          {
+            section: 'Verse 2',
+            lines: [
+              'A crowded room, friends with tired eyes,',
+              'Graphing calculators, running out of time.',
+              'Taylor and Euler both haunting my dreams,',
+              '"Show your work," they said, there\'s no in-between.',
+              'AP Classroom broke me, the FRQs too,',
+              'Parametric pain and that weird polar view.',
+              'Ooh, ooh, now I\'ve found a slope that\'s mine,',
+              'Is this a sign for a five?'
+            ]
+          },
+          {
+            section: 'Chorus',
+            lines: [
+              'Last Christmas I wished for a five,',
+              'But the very next May, I barely derived (barely derived).',
+              'This year, to save me from tears,',
+              'I\'ll give it to someone special (Calculus)',
+              '',
+              'Last Christmas I wished for a five,',
+              'But the very next May, I barely derived (barely derived).',
+              'This year, to save me from tears,',
+              'I\'ll give it to someone special (Calculus)'
+            ]
+          },
+          {
+            section: 'Outro',
+            lines: [
+              'A calc-on a polar with a five on his test (I gave you my heart)',
+              'Mrs. Soni undercover, but calc tore her apart',
+              'This year, to save me from tears,',
+              'I\'ll give it to someone special (Calculus)',
+              'Maybe next year',
+              'I\'ll give it to someone, I\'ll give it to someone special (Calculus)'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'calculus-rock',
+        title: 'CALCULUS ROCK',
+        tune: 'Parody of "Jingle Bell Rock"',
+        performers: 'Calculus Class Choir & Calculus Ensemble',
+        note: 'An upbeat holiday classic set in Ms. Soni\'s room—swinging through derivatives, integrals, hopping limits, tangent and secant lines, Euler and series, the chain rule and power rule dances, parametric and polar rhythms, and mixing and mingling with sine, cosine, log, and exponential functions.',
+        lyrics: [
+          {
+            section: 'Verse 1',
+            lines: [
+              'Calculus, Calculus, Calculus Rock,',
+              'Derivatives swing and integrals knock.',
+              'Limits are hopping, tangent lines fun,',
+              'The chain rule dance has begun!'
+            ]
+          },
+          {
+            section: 'Verse 2',
+            lines: [
+              'Calculus, Calculus, Calculus Rock,',
+              'Euler\'s in and the series talk!',
+              'Dancin\' and prancin\' in Soni\'s room,',
+              'With integrals in the air.'
+            ]
+          },
+          {
+            section: 'Bridge',
+            lines: [
+              'What a bright time, it\'s the right time',
+              'To derive the night away!',
+              'Calculus time is a swell time',
+              'To integrate a function today!'
+            ]
+          },
+          {
+            section: 'Verse 3',
+            lines: [
+              'Giddy-up, Calc students, pick up your feet,',
+              'Find the slope and don\'t skip a beat!',
+              'Mix and a-mingle with sine and cosine,',
+              'That\'s the Calculus Rock!'
+            ]
+          },
+          {
+            section: 'Verse 4',
+            lines: [
+              'Calculus, Calculus, Calculus Rock,',
+              'Parametric swing and polar knock.',
+              'Limits are hopping, secant lines fun,',
+              'The power rule dance has begun!'
+            ]
+          },
+          {
+            section: 'Bridge',
+            lines: [
+              'What a bright time, it\'s the right time',
+              'To derive the night away!',
+              'Calculus time is a swell time',
+              'To integrate a function today!'
+            ]
+          },
+          {
+            section: 'Finale',
+            lines: [
+              'Giddy-up, Calc students, pick up your feet,',
+              'Find the rate and don\'t skip a beat!',
+              'Mix and a-mingle with log and expo,',
+              'That\'s the Calculus,',
+              'That\'s the Calculus,',
+              'That\'s the Calculus Rock!'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'jingle-bells',
+        title: 'CALCULUS JINGLE BELLS',
+        tune: 'Parody of "Jingle Bells"',
+        performers: 'Calculus Class Choir & Calculus Ensemble',
+        note: 'A spirited holiday sing-along packed with calculus milestones: epsilon-delta proofs, L\'Hôpital\'s Rule, Riemann sums, related rates (dx, dy, dz, dt), integration by parts on ∫ x sin(x) dx, the nth ratio and comparison tests, Taylor series, Lagrange, slope fields, and a dramatic ritardando tribute to the chain rule.',
+        lyrics: [
+          {
+            section: 'Verse 1',
+            lines: [
+              'Looking for the tangent,',
+              'It\'s n we really see,',
+              'With epsilon and delta,',
+              'Mathematics looks like Greek.',
+              'Trying to find the mean,',
+              'Ev\'rything gets so small,',
+              'If you can\'t determinate,',
+              'You\'ll land in L\'Hôpital!'
+            ]
+          },
+          {
+            section: 'Chorus',
+            lines: [
+              'Oh—Calculus, Calculus,',
+              'Let us celebrate!',
+              'Riemann sums are so much fun,',
+              'We can integrate—HEY!',
+              'Calculus, Calculus,',
+              'Let us celebrate!',
+              'dx, dy, dz, dt,',
+              'We love related rates!'
+            ]
+          },
+          {
+            section: 'Verse 2',
+            lines: [
+              'AP test is coming,',
+              'The fun stuff really starts,',
+              'Integral of x sin(x),',
+              'Only works in parts.',
+              'When we solve the problems',
+              'With the ratio test—',
+              'Hope it\'s not an integral,',
+              'Those make me so depressed!'
+            ]
+          },
+          {
+            section: 'Chorus',
+            lines: [
+              'Oh—Calculus, Calculus,',
+              'Put your mind at rest.',
+              'Most divergent series fail',
+              'The nth ratio test—HEY!',
+              'Calculus, Calculus,',
+              'While we sing this song,',
+              'We could be solving for x,',
+              'It wouldn\'t take us long!'
+            ]
+          },
+          {
+            section: 'Verse 3',
+            lines: [
+              'Now the Taylor series,',
+              'Or maybe Lagrange,',
+              'There are so many theories,',
+              'What even is the range?',
+              'Fancy slope fields,',
+              'Finding x and y,',
+              'Using all our algebra,',
+              'Now we plug in pi.'
+            ]
+          },
+          {
+            section: 'Chorus',
+            lines: [
+              'Oh—Calculus, Calculus,',
+              'Ain\'t it really cool?',
+              'Except for comparison,',
+              'Then I feel like a fool—HEY!',
+              'Calculus, Calculus,',
+              'Ain\'t it really cool?',
+              'F and G—oh I hate B,',
+              'Time for the chain rule!'
+            ]
+          },
+          {
+            section: 'Outro — ritardando',
+            lines: [
+              'F and G—oh I hate B,',
+              'Time. for. the. chain. rule!'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'seniors-award-ceremony',
+        title: 'SENIORS AWARD CEREMONY',
+        tune: 'Special Recognition',
+        performers: 'Calculus Class & Faculty',
+        note: 'Celebrating and honoring our graduating seniors for their hard work, camaraderie, and accomplishments throughout the year.',
+        lyrics: null
+      }
+    ];
+
+    /* ==========================================================================
+       1. RENDER PROGRAM LIST, EXPANDABLE ACCORDIONS & SING-ALONG LYRICS
+       ========================================================================== */
+    function formatLyricsHtml(lyricsArray) {
+      return lyricsArray
+        .map((stanza) => {
+          const linesHtml = stanza.lines
+            .map((line) => (line === '' ? '<div class="h-2.5"></div>' : `<p>${line}</p>`))
+            .join('');
+          return `
+            <div class="mb-3.5 last:mb-0">
+              <p class="text-[10px] font-bold uppercase tracking-[0.12em] mb-1" style="color: var(--crimson);">
+                [${stanza.section}]
+              </p>
+              <div class="space-y-0.5 text-[12px] leading-relaxed" style="color: var(--text-body);">
+                ${linesHtml}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderProgram() {
+      const container = document.getElementById('program-list');
+      if (!container) return;
+
+      container.innerHTML = '';
+
+      PROGRAM_ITEMS.forEach((item) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'w-full';
+
+        const hasDetails = Boolean(item.note || item.tune || item.performers || item.lyrics);
+        const hasLyrics = Array.isArray(item.lyrics) && item.lyrics.length > 0;
+
+        if (hasDetails) {
+          wrapper.innerHTML = `
+            <div class="py-6 sm:py-7">
+              <button
+                type="button"
+                class="program-item-btn w-full flex items-center justify-center gap-2 px-2 py-1 rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B81D24]/40 cursor-pointer group"
+                aria-expanded="false"
+                aria-controls="panel-${item.id}"
+                data-item-id="${item.id}"
+              >
+                <span class="font-clean font-bold text-crimson text-[0.95rem] sm:text-[1.08rem] tracking-[0.06em] uppercase transition-opacity group-hover:opacity-85">
+                  ${item.title}
+                </span>
+                <svg
+                  class="chevron-icon w-3.5 h-3.5 text-crimson shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+
+              <div
+                id="panel-${item.id}"
+                class="accordion-content"
+                role="region"
+                aria-label="${item.title} details"
+              >
+                <div class="accordion-inner">
+                  <div
+                    class="mt-4 mx-auto max-w-[440px] rounded-xl px-4 py-4 text-center text-xs sm:text-[13px] leading-relaxed"
+                    style="background-color: var(--panel-bg); border: 1px solid var(--panel-border);"
+                  >
+                    ${item.tune ? `<p class="font-semibold tracking-wide uppercase text-[11px] mb-1" style="color: var(--crimson);">${item.tune}</p>` : ''}
+                    ${item.performers ? `<p class="text-[11px] font-medium mb-2.5" style="color: var(--text-muted);">${item.performers}</p>` : ''}
+                    ${item.note ? `<p style="color: var(--text-body);">${item.note}</p>` : ''}
+                    ${hasLyrics ? `
+                      <div class="no-print mt-3.5 pt-3 border-t" style="border-color: var(--panel-border);">
+                        <button
+                          type="button"
+                          class="lyrics-toggle-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-[11px] font-semibold tracking-wide uppercase cursor-pointer"
+                          aria-expanded="false"
+                          aria-controls="lyrics-${item.id}"
+                        >
+                          <span>Show Lyrics</span>
+                        </button>
+                        <div id="lyrics-${item.id}" class="lyrics-content">
+                          <div class="lyrics-inner">
+                            <div class="pt-4 pb-1 text-center">
+                              ${formatLyricsHtml(item.lyrics)}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <hr class="dotted-divider" />
+          `;
+        } else {
+          wrapper.innerHTML = `
+            <div class="py-6 sm:py-7">
+              <h2 class="font-clean font-bold text-crimson text-[0.95rem] sm:text-[1.08rem] tracking-[0.06em] uppercase">
+                ${item.title}
+              </h2>
+            </div>
+            <hr class="dotted-divider" />
+          `;
+        }
+
+        container.appendChild(wrapper);
+      });
+
+      // Attach click handlers for smooth program accordion toggling
+      const buttons = container.querySelectorAll('.program-item-btn');
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+          const panelId = btn.getAttribute('aria-controls');
+          const panel = document.getElementById(panelId);
+
+          // Close other open panels for a clean, uncluttered reading experience
+          buttons.forEach((otherBtn) => {
+            if (otherBtn !== btn) {
+              otherBtn.setAttribute('aria-expanded', 'false');
+              const otherPanel = document.getElementById(otherBtn.getAttribute('aria-controls'));
+              if (otherPanel) otherPanel.classList.remove('is-open');
+            }
+          });
+
+          // Toggle clicked panel
+          btn.setAttribute('aria-expanded', String(!isExpanded));
+          if (panel) {
+            panel.classList.toggle('is-open', !isExpanded);
+          }
+        });
+      });
+
+      // Attach click handlers for "Show Lyrics" / "Hide Lyrics" toggles
+      const lyricsButtons = container.querySelectorAll('.lyrics-toggle-btn');
+      lyricsButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isExpanded = btn.getAttribute('aria-expanded') === 'true';
+          const lyricsId = btn.getAttribute('aria-controls');
+          const lyricsPanel = document.getElementById(lyricsId);
+          const labelSpan = btn.querySelector('span');
+
+          btn.setAttribute('aria-expanded', String(!isExpanded));
+          if (labelSpan) {
+            labelSpan.textContent = isExpanded ? 'Show Lyrics' : 'Hide Lyrics';
+          }
+          if (lyricsPanel) {
+            lyricsPanel.classList.toggle('is-open', !isExpanded);
+          }
+        });
+      });
+    }
+
+    /* ==========================================================================
+       2. THEATER / AUDITORIUM DARK MODE TOGGLE
+       ========================================================================== */
+    const btnTheater = document.getElementById('btn-theater');
+
+    function setTheaterMode(enabled) {
+      document.body.classList.toggle('theater-mode', enabled);
+      if (btnTheater) {
+        btnTheater.setAttribute('aria-pressed', String(enabled));
+      }
+      try {
+        localStorage.setItem('calculus-concert-theater-mode', enabled ? '1' : '0');
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    if (btnTheater) {
+      btnTheater.addEventListener('click', () => {
+        const isDark = document.body.classList.contains('theater-mode');
+        setTheaterMode(!isDark);
+      });
+    }
+
+    // Restore saved preference if available
+    try {
+      if (localStorage.getItem('calculus-concert-theater-mode') === '1') {
+        setTheaterMode(true);
+      }
+    } catch (e) {}
+
+    /* ==========================================================================
+       3. GENTLE CALCULUS SNOWFALL CANVAS (RESPECTS REDUCED MOTION)
+       ========================================================================== */
+    const snowCanvas = document.getElementById('snow-canvas');
+    const btnSnow = document.getElementById('btn-snow');
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let snowActive = false;
+    let snowAnimId = null;
+    let particles = [];
+    const CALC_SYMBOLS = ['∫', 'dx', 'π', '∑', '∞'];
+
+    function resizeSnowCanvas() {
+      if (!snowCanvas) return;
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+    }
+
+    function createParticles() {
+      const count = Math.min(48, Math.max(22, Math.floor(window.innerWidth / 28)));
+      particles = Array.from({ length: count }, () => {
+        const isSymbol = Math.random() < 0.22; // ~22% subtle calculus symbols, ~78% soft snowflakes
+        return {
+          x: Math.random() * snowCanvas.width,
+          y: Math.random() * snowCanvas.height,
+          radius: Math.random() * 2.2 + 1.2,
+          speedY: Math.random() * 0.65 + 0.3,
+          speedX: (Math.random() - 0.5) * 0.35,
+          sway: Math.random() * Math.PI * 2,
+          opacity: isSymbol ? Math.random() * 0.16 + 0.08 : Math.random() * 0.35 + 0.15,
+          isSymbol,
+          symbol: CALC_SYMBOLS[Math.floor(Math.random() * CALC_SYMBOLS.length)],
+          fontSize: Math.floor(Math.random() * 6 + 11)
+        };
+      });
+    }
+
+    function animateSnow() {
+      if (!snowActive || !snowCanvas) return;
+      const ctx = snowCanvas.getContext('2d');
+      ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+      const isTheater = document.body.classList.contains('theater-mode');
+      const flakeColor = isTheater ? '245, 239, 234' : '184, 29, 36';
+      const dotColor = isTheater ? '245, 239, 234' : '125, 155, 122';
+
+      particles.forEach((p) => {
+        p.sway += 0.012;
+        p.y += p.speedY;
+        p.x += p.speedX + Math.sin(p.sway) * 0.25;
+
+        if (p.y > snowCanvas.height + 16) {
+          p.y = -14;
+          p.x = Math.random() * snowCanvas.width;
+        }
+        if (p.x > snowCanvas.width + 16) p.x = -14;
+        if (p.x < -16) p.x = snowCanvas.width + 14;
+
+        if (p.isSymbol) {
+          ctx.font = `500 ${p.fontSize}px Georgia, serif`;
+          ctx.fillStyle = `rgba(${flakeColor}, ${p.opacity})`;
+          ctx.fillText(p.symbol, p.x, p.y);
+        } else {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${dotColor}, ${p.opacity})`;
+          ctx.fill();
+        }
+      });
+
+      snowAnimId = requestAnimationFrame(animateSnow);
+    }
+
+    function setSnow(enabled) {
+      snowActive = enabled;
+      if (btnSnow) btnSnow.setAttribute('aria-pressed', String(enabled));
+      if (!snowCanvas) return;
+
+      if (enabled) {
+        resizeSnowCanvas();
+        if (particles.length === 0) createParticles();
+        snowCanvas.classList.add('active');
+        cancelAnimationFrame(snowAnimId);
+        animateSnow();
+      } else {
+        snowCanvas.classList.remove('active');
+        cancelAnimationFrame(snowAnimId);
+      }
+    }
+
+    if (btnSnow) {
+      btnSnow.addEventListener('click', () => {
+        setSnow(!snowActive);
+      });
+    }
+
+    window.addEventListener('resize', () => {
+      if (snowActive) {
+        resizeSnowCanvas();
+      }
+    });
+
+    /* ==========================================================================
+       4. SHARE PROGRAM BUTTON (WEB SHARE API + CLIPBOARD FALLBACK)
+       ========================================================================== */
+    const btnShare = document.getElementById('btn-share');
+    const toast = document.getElementById('toast');
+    let toastTimer = null;
+
+    function showToast(message) {
+      if (!toast) return;
+      toast.textContent = message;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4');
+        toast.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function fallbackCopyUrl(url) {
+      const tempInput = document.createElement('textarea');
+      tempInput.value = url;
+      tempInput.setAttribute('readonly', '');
+      tempInput.style.position = 'fixed';
+      tempInput.style.opacity = '0';
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('Program link copied to clipboard!');
+      } catch (err) {
+        showToast('Copy the URL from your browser bar to share.');
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    if (btnShare) {
+      btnShare.addEventListener('click', async () => {
+        const shareData = {
+          title: 'Calculus Concert Program',
+          text: 'View the digital program for the Calculus Concert!',
+          url: window.location.href
+        };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        fallbackCopyUrl(window.location.href);
+      });
+    }
+
+    /* ==========================================================================
+       INITIALIZE ON LOAD
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderProgram();
+      // Gently enable snowfall by default only if user does not prefer reduced motion
+      if (!prefersReducedMotion) {
+        setSnow(true);
+      }
+    });
+  </script>
+</body>
+</html>
